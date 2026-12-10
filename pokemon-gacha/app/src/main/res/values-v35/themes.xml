@@ -1,0 +1,10 @@
+<resources>
+    <!-- Android 15(API 35)부터 앱 화면이 상태바 밑까지 강제로 늘어나는 것을 끄고, 지금처럼 상태바 아래에 표시 -->
+    <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">#0D0F1A</item>
+        <item name="android:navigationBarColor">#0D0F1A</item>
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:colorAccent">#FF4D3D</item>
+        <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
+    </style>
+</resources>
