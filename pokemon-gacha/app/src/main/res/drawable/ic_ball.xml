@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- 아래쪽 흰 반원 -->
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M30,54 A24,24 0 0,0 78,54 Z" />
+    <!-- 위쪽 빨간 반원 -->
+    <path android:fillColor="#EE3B2F"
+        android:pathData="M30,54 A24,24 0 0,1 78,54 Z" />
+    <!-- 가운데 띠 -->
+    <path android:fillColor="#222222"
+        android:pathData="M30,51.5 H78 V56.5 H30 Z" />
+    <!-- 외곽선 -->
+    <path android:strokeColor="#222222" android:strokeWidth="3" android:fillColor="#00000000"
+        android:pathData="M30,54 A24,24 0 1,0 78,54 A24,24 0 1,0 30,54 Z" />
+    <!-- 버튼 -->
+    <path android:fillColor="#222222"
+        android:pathData="M45,54 A9,9 0 1,0 63,54 A9,9 0 1,0 45,54 Z" />
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M48.5,54 A5.5,5.5 0 1,0 59.5,54 A5.5,5.5 0 1,0 48.5,54 Z" />
+</vector>

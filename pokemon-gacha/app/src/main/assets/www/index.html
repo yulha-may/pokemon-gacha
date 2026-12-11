@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0f1a">
+<title>포켓몬 가챠</title>
+<script>
+  // 저장된 테마(없으면 폰 설정)를 그리기 전에 적용해서 깜빡임 방지
+  (function () {
+    var t = null; try { t = JSON.parse(localStorage.getItem("theme")); } catch (e) {}
+    if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h11M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="6" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="18" r="2" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7z" fill="currentColor"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z" fill="currentColor"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M9 8h6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-mega" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 8c2.5 2 4.5 6 7 8M15.5 8c-1 .8-1.8 1.7-2.5 2.6M8.5 16c.9-.7 1.7-1.5 2.4-2.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-gmax" viewBox="0 0 24 24"><path d="M6 15a4 4 0 0 1 .5-8A5.5 5.5 0 0 1 17 6.5 4 4 0 0 1 18 15z" fill="currentColor" opacity=".35"/><path d="M6 15a4 4 0 0 1 .5-8A5.5 5.5 0 0 1 17 6.5 4 4 0 0 1 18 15zM9 18l-1 3M13 18l-1 3M17 18l-1 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div class="bg-glow" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="top-side">
+    <button id="menuBtn" class="glass-btn" aria-label="가챠 로그"><svg><use href="#i-menu"/></svg></button>
+  </div>
+  <div class="brand"><span class="brand-ball"></span>포켓몬 가챠</div>
+  <div class="top-side right">
+    <button id="themeBtn" class="glass-btn theme-btn" aria-label="다크/라이트 모드 전환"><svg class="moon"><use href="#i-moon"/></svg><svg class="sun"><use href="#i-sun"/></svg></button>
+    <button id="dexBtn" class="glass-btn" aria-label="도감"><svg><use href="#i-book"/></svg></button>
+  </div>
+</header>
+
+<main>
+  <button id="filterSummary" class="filter-summary" aria-label="필터"><svg><use href="#i-filter"/></svg><span id="filterText"></span></button>
+
+  <section id="card" class="card empty">
+    <div class="card-bg"></div>
+    <div class="holo"></div>
+    <div class="dex-bg" id="dexBg"></div>
+
+    <div class="art-wrap">
+      <div class="ball-anim" id="ballAnim"><div class="pball"></div></div>
+      <div class="flash" id="flash"></div>
+      <img id="art" alt="" hidden>
+      <div class="form-fx" id="formFx"></div>
+      <div class="sparkles" id="sparkles"></div>
+    </div>
+
+    <div class="info">
+      <div class="info-top">
+        <span class="dex" id="dex">???</span>
+        <span id="shinyBadge" class="shiny-badge" hidden><svg><use href="#i-sparkle"/></svg>이로치</span>
+        <span id="formBadge" class="form-badge" hidden></span>
+      </div>
+      <div class="name" id="name">어떤 포켓몬이 나올까?</div>
+      <div class="types" id="types"></div>
+      <div class="stats">
+        <div class="stat"><span class="k">세대</span><span class="v" id="gen">—</span></div>
+        <div class="stat"><span class="k">성별</span><span class="v" id="gender">—</span></div>
+        <div class="stat"><span class="k">색</span><span class="v" id="shiny">—</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="dock">
+  <button id="rollBtn" class="roll-btn"><span class="roll-ball"></span><span>뽑기</span></button>
+</footer>
+
+<!-- 도감 -->
+<section id="dexView" class="dex-view" aria-hidden="true">
+  <header class="dex-head">
+    <button id="dexClose" class="glass-btn small" aria-label="뒤로"><svg><use href="#i-back"/></svg></button>
+    <h2>도감</h2>
+    <label class="mini-toggle"><input type="checkbox" id="dexCaughtOnly"><i class="switch sm"></i>잡은 것만</label>
+  </header>
+  <div class="dex-progress">
+    <div class="dex-progress-row">
+      <span><b id="dexCount">0</b> / <span id="dexTotal">0</span></span>
+      <span class="pct" id="dexPct">0%</span>
+    </div>
+    <div class="bar"><i id="dexBar"></i></div>
+    <div class="dex-sub" id="dexSub"></div>
+  </div>
+  <div class="gen-tabs" id="dexTabs"></div>
+  <div class="dex-grid" id="dexGrid"></div>
+</section>
+
+<!-- 도감 상세 -->
+<div id="detailScrim" class="scrim" hidden></div>
+<section id="detail" class="detail" aria-hidden="true"></section>
+
+<!-- 필터 바텀시트 -->
+<div id="sheetScrim" class="scrim" hidden></div>
+<section id="sheet" class="sheet" aria-hidden="true">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head">
+    <h2>필터</h2>
+    <button id="resetFilter" class="text-btn">초기화</button>
+  </div>
+  <div class="sheet-body">
+    <div class="sec-head"><h3>세대</h3><span class="sub">여러 개 선택 가능</span></div>
+    <div id="genChips" class="grid gen-grid"></div>
+
+    <div class="sec-head"><h3>타입</h3><span class="sub">여러 개 선택 가능</span></div>
+    <div id="typeChips" class="grid type-grid"></div>
+
+    <label class="toggle-row">
+      <span>
+        <b>선택한 타입을 모두 가진 포켓몬만</b>
+        <small>예: 불꽃 + 비행 → 리자몽, 칠색조…</small>
+      </span>
+      <input type="checkbox" id="typeAnd"><i class="switch"></i>
+    </label>
+
+    <div class="sec-head"><h3>기타</h3></div>
+    <label class="toggle-row" style="margin-top:0">
+      <span>
+        <b>중복 포켓몬 나오지 않기</b>
+        <small id="noDupSub">이미 잡은 포켓몬은 다시 나오지 않아요</small>
+      </span>
+      <input type="checkbox" id="noDup"><i class="switch"></i>
+    </label>
+  </div>
+  <div class="sheet-foot">
+    <button id="applyFilter" class="apply-btn">후보 0마리 · 적용</button>
+  </div>
+</section>
+
+<!-- 가챠 로그 사이드바 -->
+<div id="scrim" class="scrim" hidden></div>
+<aside id="drawer" class="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <h2>가챠 로그</h2>
+    <button id="closeDrawer" class="glass-btn small" aria-label="닫기"><svg><use href="#i-close"/></svg></button>
+  </div>
+  <div class="log-summary">
+    <div><span id="statTotal">0</span><small>총 뽑기</small></div>
+    <div class="gold"><span id="statShiny">0</span><small>이로치</small></div>
+    <div class="special"><span id="statForm">0</span><small>특수 폼</small></div>
+    <div class="link"><span id="statUnique">0</span><small>도감 등록 ›</small></div>
+  </div>
+  <div class="seg" role="group" aria-label="정렬">
+    <button data-sort="new" class="on">최신순</button>
+    <button data-sort="old">오래된 순</button>
+    <i class="seg-thumb"></i>
+  </div>
+  <ul id="logList" class="log-list"></ul>
+  <div class="drawer-foot">
+    <button id="clearLog" class="text-btn danger"><svg><use href="#i-trash"/></svg>기록 삭제</button>
+    <button id="updateBtn" class="text-btn"><svg><use href="#i-refresh"/></svg><span id="version"></span></button>
+  </div>
+</aside>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
