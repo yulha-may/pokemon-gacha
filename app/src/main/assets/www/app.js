@@ -3,8 +3,7 @@
 
   const SHINY_RATE = 0.01; // 이로치 확률 1%
   // 메가진화 / 거다이맥스 확률 각 1% (그 모습이 있는 포켓몬만)
-  const FORM_RATE = 1; // ⚠️ 테스트 빌드: 특수 외형만 나오게 (원래 0.01)
-  const TEST_SPECIAL_ONLY = true;
+  const FORM_RATE = 0.01;
   const FORM_LABEL = { mega: "메가진화", gmax: "거다이맥스" };
   const MAX_LOG = 5000;
   const GEN_REGION = ["", "관동", "성도", "호연", "신오", "하나", "칼로스", "알로라", "가라르", "팔데아"];
@@ -33,11 +32,11 @@
   };
   // 그림마다 투명 여백이 달라서(드림월드는 꽉 차고 HOME 은 여백이 큼) 크기가 들쭉날쭉함
   // → 그림에서 실제로 그려진 부분만 찾아서 그 부분이 칸에 꽉 차게 보여줌 (결과는 저장해서 재사용)
-  const FIT_OK = window.CSS?.supports?.("object-view-box", "inset(0% 0% 0% 0%)");
+  // (object-view-box 는 폰 WebView 에서 위치가 어긋나서, 확대+이동(transform)으로 직접 맞춤)
   let fitCache = null; // store 가 아래에서 만들어져서, 처음 쓸 때 불러옴
   let fitSaveTimer = 0;
   window.fitIcon = (img) => {
-    if (!FIT_OK || !img.naturalWidth && !img.src.endsWith(".svg")) return;
+    if (!img.naturalWidth && !img.src.endsWith(".svg")) return;
     fitCache ||= store.get("fitBox", {});
     const key = img.src.replace(SPRITE, "");
     let box = fitCache[key];
@@ -65,14 +64,29 @@
         fitSaveTimer = setTimeout(() => { try { store.set("fitBox", fitCache); } catch {} }, 1500);
       } catch { return; } // 다른 곳 그림이라 읽을 수 없으면 그대로 둠
     }
-    img.style.objectViewBox = `inset(${box[0]}% ${box[1]}% ${box[2]}% ${box[3]}%)`;
+    applyFit(img, box);
   };
+  // box = 그림 원래 크기 기준 [위, 아래, 오른쪽, 왼쪽] 투명 여백(%) → 그려진 부분이 칸 한가운데에 꽉 차도록
+  // (저장된 값이 이 순서라서 그대로 읽음. 예전엔 위/오른쪽/아래/왼쪽으로 잘못 읽어서 그림이 왼쪽 아래로 치우쳤음)
+  function applyFit(img, box) {
+    const cs = getComputedStyle(img);
+    const S = parseFloat(cs.width) - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); // 그림이 들어가는 칸 크기
+    if (!(S > 0)) return;
+    const nw = img.naturalWidth || 1, nh = img.naturalHeight || 1;
+    const fw = nw / Math.max(nw, nh), fh = nh / Math.max(nw, nh); // object-fit: contain 일 때 칸 안에서 그림이 차지하는 비율
+    const [t, b, r, l] = box.map((v) => v / 100);
+    const x0 = (1 - fw) / 2 + l * fw, x1 = (1 - fw) / 2 + (1 - r) * fw;
+    const y0 = (1 - fh) / 2 + t * fh, y1 = (1 - fh) / 2 + (1 - b) * fh;
+    const z = Math.min(3, 1 / Math.max(x1 - x0, y1 - y0, 0.01));
+    const dx = (0.5 - (x0 + x1) / 2) * S, dy = (0.5 - (y0 + y1) / 2) * S;
+    img.style.transform = `scale(${z.toFixed(3)}) translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px)`;
+  }
   window.nextIcon = (img) => {
     const rest = (img.dataset.fb || "").split("|").filter(Boolean);
     if (!rest.length) { img.onerror = null; return; }
     img.dataset.fb = rest.slice(1).join("|");
     img.classList.toggle("dot", !rest[0].includes("/other/")); // 도트 그림이면 각지게
-    img.style.objectViewBox = "";
+    img.style.transform = "";
     img.src = rest[0];
   };
   const isDot = (id) => typeof id === "string" && id.startsWith("d:");
@@ -209,7 +223,7 @@
     for (const [g, pg] of gendersOf(en)) {
       const sp = en.vs ? [] : specialsOf(en.p, g);
       const rest = 1 - sp.reduce((a, [, w]) => a + w, 0);
-      if (!TEST_SPECIAL_ONLY) out.push([`${en.key}|${g}|`, g, 0, pg * rest]);
+      out.push([`${en.key}|${g}|`, g, 0, pg * rest]);
       for (const [fid, w] of sp) out.push([`${en.key}|${g}|${fid}`, g, fid, pg * w]);
     }
     return out;
@@ -245,7 +259,6 @@
   function poolOf(f, ignoreNoDup = false) {
     const caught = f.noDup && !ignoreNoDup ? caughtCombos() : null;
     return ENTRIES.filter((en) =>
-      (!TEST_SPECIAL_ONLY || (!en.vs && (FORMS.get(en.p.id) || []).some((x) => isSpecial(x.kind)))) &&
       (!f.gens.length || f.gens.includes(en.p.gen)) && typeMatch(en.types, f) &&
       (!caught || combosOf(en).some(([k]) => !caught.has(k))));
   }
@@ -375,6 +388,7 @@
   // 이미지가 없을 때 대체 이미지로 (이로치 일러스트 → 이로치 도트 → 일반 일러스트)
   function setArt(img, id, shiny) {
     img.classList.toggle("dot", isDot(id)); // 도트 그림은 크게 키울 때 각지게
+    img.style.transform = ""; // 이전 그림에 맞춰둔 확대/이동 지우기 (새 그림이 뜨면 fitIcon 이 다시 맞춤)
     const urls = shiny ? [artUrl(id, true), iconUrl(id, true), artUrl(id, false)] : [artUrl(id, false), iconUrl(id, false)];
     let i = 0;
     img.onerror = () => { if (++i < urls.length) img.src = urls[i]; else img.onerror = null; };
@@ -958,5 +972,4 @@
 
   renderSummary();
   renderLog();
-  if (TEST_SPECIAL_ONLY) setTimeout(() => toast("🧪 테스트 버전: 메가진화·거다이맥스만 나와요", 3000), 600);
 })();
