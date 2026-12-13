@@ -16,19 +16,23 @@
     return kind === "h" ? `${SPRITE}other/home/${sh}${path}.png` : `${SPRITE}${sh}${path}.png`;
   };
   const iconUrl = (id, shiny) => `${SPRITE}${shiny ? "shiny/" : ""}${typeof id === "string" ? id.split(":")[1] : id}.png`;
-  // 목록용 작은 그림: 드림월드 그림 → 없으면 HOME 3D → 도트 순서로 시도
-  // 드림월드에는 이로치가 없어서 이로치는 HOME 이로치 그림을 씀
+  // 목록용 작은 그림(도감 칸·기록): 앱에 넣어둔 Poképeta 그림 → 없으면 드림월드 → HOME 3D → 도트 순서로 시도
+  // Poképeta·드림월드에는 이로치가 없어서 이로치는 HOME 이로치 그림을 씀
+  const PK = new Set(window.PK_KEYS || []);
+  const pkUrl = (id) => (PK.has(String(id)) ? `img/pk/${String(id).replace(/[:/]/g, "_")}.webp` : null);
   const listIcons = (id, shiny) => {
     const path = typeof id === "string" ? id.split(":")[1] : id;
     const home = (sh) => `${SPRITE}other/home/${sh ? "shiny/" : ""}${path}.png`;
     return shiny
       ? [home(true), iconUrl(id, true), home(false)]
-      : [`${SPRITE}other/dream-world/${path}.svg`, home(false), iconUrl(id, false)];
+      : [pkUrl(id), `${SPRITE}other/dream-world/${path}.svg`, home(false), iconUrl(id, false)].filter(Boolean);
   };
   // <img> 태그용: 첫 그림 + 실패하면 다음 그림으로 넘어가는 속성
+  // (앱 안 그림은 여백을 미리 잘라둬서 맞출 필요가 없고, 인터넷 그림만 crossorigin 을 붙여 여백을 계산함)
   const listImg = (id, shiny) => {
     const [first, ...rest] = listIcons(id, shiny);
-    return `src="${first}" crossorigin="anonymous" data-fb="${rest.join("|")}" onerror="nextIcon(this)" onload="fitIcon(this)"`;
+    const remote = first.startsWith("http");
+    return `src="${first}"${remote ? ' crossorigin="anonymous"' : ""} data-fb="${rest.join("|")}" onerror="nextIcon(this)" onload="fitIcon(this)"`;
   };
   // 그림마다 투명 여백이 달라서(드림월드는 꽉 차고 HOME 은 여백이 큼) 크기가 들쭉날쭉함
   // → 그림에서 실제로 그려진 부분만 찾아서 그 부분이 칸에 꽉 차게 보여줌 (결과는 저장해서 재사용)
@@ -37,6 +41,7 @@
   let fitSaveTimer = 0;
   window.fitIcon = (img) => {
     if (!img.naturalWidth && !img.src.endsWith(".svg")) return;
+    if (!img.src.startsWith("http")) { img.style.transform = ""; return; } // 앱 안 그림은 이미 꽉 맞춰져 있음
     fitCache ||= store.get("fitBox", {});
     const key = img.src.replace(SPRITE, "");
     let box = fitCache[key];
@@ -87,6 +92,7 @@
     img.dataset.fb = rest.slice(1).join("|");
     img.classList.toggle("dot", !rest[0].includes("/other/")); // 도트 그림이면 각지게
     img.style.transform = "";
+    if (rest[0].startsWith("http")) img.crossOrigin = "anonymous"; // 인터넷 그림이면 여백 계산을 위해
     img.src = rest[0];
   };
   const isDot = (id) => typeof id === "string" && id.startsWith("d:");
