@@ -116,7 +116,7 @@ const FORM_KO = {
   "pikachu-phd": "닥터 피카츄", "pikachu-libre": "마스크드 피카츄", "pikachu-cosplay": "코스프레 피카츄",
 };
 // 여러 모습을 한 묶음으로 취급 (묶음이 뽑힐 확률 = 다른 모습 하나와 같음, 묶음 안에서 다시 랜덤)
-const GROUP = { cosplay: /^pikachu-(rock-star|belle|pop-star|phd|libre|cosplay)$/ };
+const GROUP = { cosplay: /^pikachu-(rock-star|belle|pop-star|phd|libre|cosplay)$/, trim: /^furfrou-(?!natural$)/ };
 // 이 모습이면 항상 암컷 (코스프레 피카츄)
 const FORCE_FEMALE = /^pikachu-(rock-star|belle|pop-star|phd|libre|cosplay)$/;
 let regionN = 0, formN = 0;
@@ -127,6 +127,9 @@ const COSMETIC = {
   "frillish-female": "h:female/592", "jellicent-female": "h:female/593", "pyroar-female": "h:female/668",
   "pichu-spiky-eared": "d:172-spiky-eared", "sinistea-antique": "d:854-antique", "polteageist-antique": "d:855-antique",
   "poltchageist-artisan": "d:1012-artisan", "sinistcha-masterpiece": "d:1013-masterpiece",
+  // 트리미앙 컷 9가지 (한 묶음: 트리미앙 컷이 뽑히면 9가지 중 하나)
+  ...Object.fromEntries(["heart", "star", "diamond", "debutante", "matron", "dandy", "la-reine", "kabuki", "pharaoh"]
+    .map((c) => [`furfrou-${c}`, `h:676-${c}`])),
 };
 const pokeById = new Map(pokemon.map((p) => [p.id, p]));
 for (const f of forms) {

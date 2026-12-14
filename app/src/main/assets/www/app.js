@@ -227,6 +227,8 @@
   function combosOf(en) {
     const out = [];
     for (const [g, pg] of gendersOf(en)) {
+      // 묶음(트리미앙 컷, 코스프레 피카츄)은 모습 하나하나를 따로 셈 → 중복 제외로도 전부 모을 수 있게
+      if (en.vs?.length > 1) { for (const v of en.vs) out.push([`${en.key}|${g}|${v.id}`, g, v.id, pg / en.vs.length]); continue; }
       const sp = en.vs ? [] : specialsOf(en.p, g);
       const rest = 1 - sp.reduce((a, [, w]) => a + w, 0);
       out.push([`${en.key}|${g}|`, g, 0, pg * rest]);
@@ -236,7 +238,7 @@
   }
   const comboKey = (e) => {
     const f = e.f?.id ? FORM_BY_ID.get(e.f.id) : null;
-    return `${keyOf(e)}|${e.g}|${f && isSpecial(f.kind) ? f.id : ""}`;
+    return `${keyOf(e)}|${e.g}|${f && (isSpecial(f.kind) || f.group) ? f.id : ""}`;
   };
   // ---------- 도감 기록: 가챠 기록과 따로 보관 (기록을 지워도 도감은 남음) ----------
   // 키 "칸|성별|모습id" → [도감번호, 만난 횟수, 이로치 횟수, 처음 만난 시각]
@@ -831,7 +833,7 @@
     const genders = p.genderRate < 0 ? `무성 ${r.N}` : `<span class="male">♂ ${r.M}</span><span class="bar"></span><span class="female">♀ ${r.F}</span>`;
     const allForms = (FORMS.get(p.id) || []).filter((f) => !f.female);
     const tiles = [{ id: 0, name: "기본", img: p.id, got: !!r.base },
-      ...[...allForms].sort((a, b) => isSpecial(a.kind) - isSpecial(b.kind)).map((f) => ({ id: f.id, kind: f.kind, name: f.name.replace(p.name, "").trim().replace(/^메가([XYZ])$/, "메가 $1") || f.name, img: f.img || f.id, got: r.formIds.has(f.id) }))];
+      ...[...allForms].sort((a, b) => isSpecial(a.kind) - isSpecial(b.kind)).map((f) => ({ id: f.id, kind: f.kind, name: f.name.replace(p.name, "").trim().replace(/^\((.*)\)$/, "$1").replace(/^메가([XYZ])$/, "메가 $1") || f.name, img: f.img || f.id, got: r.formIds.has(f.id) }))];
     let formId = r.base ? 0 : (tiles.find((t) => t.got) || tiles[0]).id; // 잡은 모습부터 보여주기
     let showShiny = !has(formId).normal && has(formId).shiny; // 이로치만 잡았으면 이로치부터
     const got = (r.base ? 1 : 0) + allForms.filter((f) => r.formIds.has(f.id)).length;
